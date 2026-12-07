@@ -6,7 +6,7 @@
 
     /* `otf-font-awesome` is required to be installed for icons */
     /* font-family: Comic Sans MS, FiraCode Nerd Font, FontAwesome, Roboto, Helvetica, Arial, sans-serif; */
-    font-family: "JetBrains Mono", "Symbols Nerd Font", FontAwesome, sans-serif;
+    font-family: "JetBrains Mono", "Symbols Nerd Font", FontAwesome, "Font Awesome 6 Free Solid", sans-serif;
     font-size: 13px;
     border:        none;
     border-radius: 15px;
@@ -16,7 +16,7 @@
 }
 
 label {
-    font-family: "JetBrains Mono", "Symbols Nerd Font", FontAwesome, sans-serif;
+    font-family: "JetBrains Mono", "Symbols Nerd Font", FontAwesome, "Font Awesome 6 Free Solid", sans-serif;
 }
 
 window#waybar {

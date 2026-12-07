@@ -5,7 +5,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    match = { class = "^(zen|zen-browser)$" },
+    match = { class = "^(firefox|zen|zen-browser)$" },
     workspace = "2",
 })
 
