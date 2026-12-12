@@ -2,3 +2,9 @@
 /waybar/colors.css
 /rofi/colors.rasi
 /swaync/colors.css
+
+# MPD runtime files.
+/mpd/database
+/mpd/log
+/mpd/state
+/mpd/sticker.sql

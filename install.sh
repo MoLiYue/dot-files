@@ -11,7 +11,7 @@ link() {
     if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
         return
     fi
-    ln -sfn "$src" "$dst"
+    ln -sfT -- "$src" "$dst" || return
     echo "  $dst → $src"
 }
 
