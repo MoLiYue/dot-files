@@ -12,7 +12,7 @@ THEME_STATE="$CONFIG_HOME/current-theme"
 THEME_LINK="$CONFIG_HOME/theme-current"
 MATUGEN_MODE="${MATUGEN_MODE:-dark}"
 MATUGEN_SOURCE_COLOR_INDEX="${MATUGEN_SOURCE_COLOR_INDEX:-0}"
-GENERATE_THEME=true
+GENERATE_THEME=false
 QUIET=false
 
 activate_theme_dir() {
@@ -72,10 +72,11 @@ set_wallpaper() {
     fi
 
     awww img "$img" \
-        --transition-type fade \
-        --transition-duration 1 \
-        --transition-fps 60 \
-        --transition-step 2
+        --transition-type grow \
+        --transition-duration 4 \
+        --transition-fps 120 \
+        --transition-step 40 \
+        --transition-bezier 0.4,0,0.1,1
     printf '%s\n' "$img" > "$WALLPAPER_STATE"
 }
 

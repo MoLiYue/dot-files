@@ -1,0 +1,8 @@
+program_options:
+  # Mount removable media and report failures through the desktop notifier.
+  automount: true
+  notify: true
+  # Keep Waybar uncluttered while no removable device is available.
+  tray: auto
+  menu: nested
+  file_manager: xdg-open

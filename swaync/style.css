@@ -16,7 +16,7 @@
 
 .notification-row:focus,
 .notification-row:hover {
-    background: @surface_container;
+    background: transparent;
 }
 
 .notification {
@@ -67,7 +67,7 @@
 
 .notification-default-action:hover,
 .notification-action:hover {
-    background: @surface_container;
+    background: transparent;
 }
 
 .notification-default-action {
@@ -137,7 +137,7 @@
 
 .notification-group-collapse-button,
 .notification-group-close-all-button {
-    background: @surface_container;
+    background: transparent;
     color: @on_surface;
     margin: 4px;
     padding: 4px 8px;
@@ -201,7 +201,7 @@
 .widget-dnd > switch {
     font-size: 14px;
     border-radius: 8px;
-    background: @surface_container;
+    background: transparent;
     border: 1px solid @outline_variant;
     box-shadow: none;
 }

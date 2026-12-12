@@ -28,6 +28,7 @@ link "$DOTFILES/rmpc"       "$HOME/.config/rmpc"
 link "$DOTFILES/themes"     "$HOME/.config/themes"
 link "$DOTFILES/scripts"    "$HOME/.config/scripts"
 link "$DOTFILES/kitty"      "$HOME/.config/kitty"
+link "$DOTFILES/udiskie"    "$HOME/.config/udiskie"
 
 # General tools
 link "$DOTFILES/fastfetch"  "$HOME/.config/fastfetch"
