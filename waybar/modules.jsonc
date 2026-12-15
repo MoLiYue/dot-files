@@ -94,16 +94,23 @@
         // "icon-size": 21,
         "spacing": 10
     },
-    "clock": {
-        "timezone": "Asia/Shanghai",
+    "clock#auckland": {
+        "timezone": "Pacific/Auckland",
+        "format": "AKL {:%H:%M}",
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "{:%Y-%m-%d}"
+        "format-alt": "AKL {:%Y-%m-%d}"
+    },
+    "clock#shanghai": {
+        "timezone": "Asia/Shanghai",
+        "format": "SHA {:%H:%M}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "format-alt": "SHA {:%Y-%m-%d}"
     },
     "cpu": {
         "interval": 5,
         "format": "{usage}% ",
         "tooltip": false,
-        "on-click": "kitty htop"
+        "on-click": "kitty --class waybar-tool htop"
     },
     "memory": {
         "format": "{}% "
@@ -113,7 +120,7 @@
         "return-type": "json",
         "interval": 2,
         "format": "{}",
-        "on-click": "kitty nvtop"
+        "on-click": "kitty --class waybar-tool nvtop"
     },
     "custom/disk": {
         "exec": "~/.config/waybar/scripts/disk-stats.sh",
@@ -128,11 +135,13 @@
         "format-critical": "{temperatureC}°C {icon}",
         "format": "{temperatureC}°C {icon}",
         "format-icons": ["", "", ""],
-        "on-click": "kitty s-tui"
+        "on-click": "kitty --class waybar-tool s-tui"
     },
-    "backlight": {
-        "device": "acpi_video1",
-        "format": "{percent}% {icon}",
+    "custom/backlight": {
+        "exec": "~/.config/waybar/scripts/backlight.sh",
+        "interval": 15,
+        "return-type": "json",
+        "format": "{} {icon}",
         "format-icons": ["", "", "", "", "", "", "", "", ""]
     },
     "battery": {
@@ -174,7 +183,7 @@
         "format-linked": "{ifname} (No IP) ",
         "format-disconnected": "Disconnected ⚠",
         // "format-alt": "{ifname}: {ipaddr}/{cidr}"
-        "on-click": "kitty nmtui"
+        "on-click": "kitty --class waybar-network nmtui"
     },
 
     // Network
@@ -208,8 +217,7 @@
             "car": "",
             "default": ["", "", ""]
         },
-        // "on-click": "pavucontrol"
-        "on-click": "kitty pacmixer"
+        "on-click": "if command -v pacmixer >/dev/null; then kitty --class waybar-tool pacmixer; else pavucontrol; fi"
     },
     "custom/media": {
         "format": "{icon} {}",
@@ -220,8 +228,7 @@
             "default": "🎜"
         },
         "escape": true,
-        "exec": "$HOME/.config/waybar/mediaplayer.py 2> /dev/null" // Script in resources folder
-        // "exec": "$HOME/.config/waybar/mediaplayer.py --player spotify 2> /dev/null" // Filter player based on name
+        "exec": "playerctl --follow metadata --format '{{playerName}}\t{{artist}} - {{title}}' | jq -Rc 'split(\"\\t\") | {alt: .[0], text: (.[1:] | join(\"\\t\"))}'"
     },
 
     // Power Menu

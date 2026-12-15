@@ -1,5 +1,38 @@
 # Readme
 
+## 安装配置
+
+首次安装时，先安装 `git`，然后在仓库根目录运行以下命令：
+
+```bash
+git submodule update --init --recursive
+./install.sh
+```
+
+第一条命令会检出所有子模块，包括 Kitty 配置中的 Catppuccin 主题。已有的配置如果缺少 Kitty 主题，在仓库根目录重新运行这条命令，再打开新的 Kitty 窗口即可。
+
+## RustDesk 远程桌面
+
+Arch Linux（x86_64）和 Ubuntu（x86_64、ARM64）都可以在仓库根目录运行：
+
+```bash
+./install.sh --rustdesk
+```
+
+脚本需要联网和 `curl`，会下载并校验官方安装包，然后用 `sudo` 调用系统包管理器安装。Arch Linux 使用 `pacman -U`，Ubuntu 使用 APT。已安装 RustDesk 时会直接跳过。安装完成后在应用菜单搜索 **RustDesk** 即可打开。 [RustDesk 官方发布页](https://github.com/rustdesk/rustdesk/releases/tag/1.5.4)
+
+## tmux
+
+先安装 `tmux`，再运行 `./install.sh`。脚本会安装 TPM（tmux 插件管理器），并下载配置中声明的插件，包括 Catppuccin 主题。下载需要联网。下次启动 tmux 服务时，TPM 会自动加载已安装的插件。
+
+如果 tmux 已经在运行，在会话内执行以下命令重新加载配置：
+
+```bash
+tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
+```
+
+手动安装或新增插件时，在 tmux 内先按 **Ctrl+A**，松开后再按 **Shift+I**（大写 `I`）。如果自动安装失败，可以在恢复网络后重新运行 `./install.sh`。
+
 ## Hyprland
 
 ### 音频栈（WiVRn / VRChat）

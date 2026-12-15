@@ -163,7 +163,7 @@ button:hover {
 #battery,
 #clock,
 #temperature,
-#backlight,
+#custom-backlight,
 #network,
 #pulseaudio,
 #wireplumber,
@@ -185,7 +185,7 @@ button:hover {
 #battery,
 #clock,
 #temperature,
-#backlight,
+#custom-backlight,
 #network,
 #pulseaudio,
 #wireplumber,
@@ -280,8 +280,9 @@ label:focus {
     background-color: @base;
 }
 
-#backlight {
+#custom-backlight {
     background-color: @sky;
+    color: @base;
 }
 
 #network {

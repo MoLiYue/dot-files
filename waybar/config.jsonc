@@ -31,16 +31,14 @@
         // "idle_inhibitor",
         "pulseaudio",
         "network",
-        "power-profiles-daemon",
         "temperature",
-        "backlight",
-        "keyboard-state",
         // "sway/language",
         "battery",
         "battery#bat2",
         "group/hardware",
         "custom/exit",
-        "clock",
+        "clock#auckland",
+        "clock#shanghai",
         "tray"
     ]
 }

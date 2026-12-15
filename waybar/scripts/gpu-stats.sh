@@ -7,7 +7,21 @@ shopt -s nullglob
 busy_files=(/sys/class/drm/card[0-9]*/device/gpu_busy_percent)
 
 if (( ${#busy_files[@]} == 0 )); then
-    printf '{"text":"GPU N/A","tooltip":"No readable amdgpu metrics found"}\n'
+    if [[ $mode == summary || $mode == usage ]] && command -v nvtop >/dev/null; then
+        sample=$(timeout 1.5s nvtop --snapshot --no-processes 2>/dev/null | jq -c '
+            first(.[] | select((.gpu_util // "") | test("^[0-9]+%$")) |
+                {
+                    text: ("GPU " + .gpu_util),
+                    tooltip: (.device_name + " utilization: " + .gpu_util),
+                    percentage: (.gpu_util | rtrimstr("%") | tonumber)
+                })
+        ' 2>/dev/null)
+        if [[ -n $sample ]]; then
+            printf '%s\n' "$sample"
+            exit 0
+        fi
+    fi
+    printf '{"text":"GPU N/A","tooltip":"No readable GPU metrics found"}\n'
     exit 0
 fi
 

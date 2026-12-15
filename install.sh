@@ -15,6 +15,86 @@ link() {
     echo "  $dst → $src"
 }
 
+install_tmux_plugins() (
+    local tpm_dir="$HOME/.tmux/plugins/tpm"
+    local socket_dir socket
+
+    if [[ ! -x "$tpm_dir/bin/install_plugins" ]]; then
+        mkdir -p "$(dirname "$tpm_dir")" || return 1
+        GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/tmux-plugins/tpm "$tpm_dir" || return 1
+    fi
+
+    # TPM needs a running server. Use a private socket even when already inside tmux.
+    unset TMUX
+    socket_dir="$(mktemp -d /tmp/dotfiles-tmux.XXXXXXXX)" || return 1
+    socket="$socket_dir/server"
+    trap '
+        tmux -S "$socket" kill-server 2>/dev/null || true
+        rm -f -- "$socket"
+        rmdir -- "$socket_dir"
+    ' EXIT
+
+    tmux -S "$socket" -f "$TMUX_CONFIG" new-session -d 'exec sleep infinity' || return 1
+    TMUX="$socket,0,0" "$tpm_dir/bin/install_plugins"
+)
+
+install_rustdesk() (
+    local version=1.5.4
+    local architecture package checksum temp_dir
+    local -a installer
+
+    source /etc/os-release
+    architecture="$(uname -m)"
+    case "${ID:-}:$architecture" in
+        arch:x86_64)
+            if pacman -Q rustdesk >/dev/null 2>&1; then
+                echo "RustDesk is already installed."
+                return
+            fi
+            package="rustdesk-${version}-0-x86_64.pkg.tar.zst"
+            checksum=2eeb5de59aa63cc00e82fd030cd35e2a304a4ee35c612f36781722726caf3723
+            installer=(pacman -U)
+            ;;
+        ubuntu:x86_64|ubuntu:aarch64)
+            if [[ "$(dpkg-query -W -f='${db:Status-Status}' rustdesk 2>/dev/null)" == installed ]]; then
+                echo "RustDesk is already installed."
+                return
+            fi
+            case "$architecture" in
+                x86_64)
+                    package="rustdesk-${version}-x86_64.deb"
+                    checksum=a211bbc1bc90c613fc337d3d93030f0e922a37bb6c53126f3a36a3c678f0a696
+                    ;;
+                aarch64)
+                    package="rustdesk-${version}-aarch64.deb"
+                    checksum=501fe586cddfc6333c371ab16a91502f3607d11f5fe776110b82fe70b188d3ef
+                    ;;
+            esac
+            installer=(apt-get install)
+            ;;
+        *)
+            echo "RustDesk installer supports Arch Linux (x86_64) and Ubuntu (x86_64, ARM64)." >&2
+            return 1
+            ;;
+    esac
+
+    temp_dir="$(mktemp -d)"
+    trap 'rm -f -- "$temp_dir/$package"; rmdir -- "$temp_dir"' EXIT
+    curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --max-time 300 \
+        --output "$temp_dir/$package" \
+        "https://github.com/rustdesk/rustdesk/releases/download/$version/$package"
+    printf '%s  %s\n' "$checksum" "$temp_dir/$package" | sha256sum --check
+    if (( EUID != 0 )); then
+        installer=(sudo "${installer[@]}")
+    fi
+    "${installer[@]}" "$temp_dir/$package"
+)
+
+if [[ "${1:-}" == --rustdesk ]]; then
+    install_rustdesk
+    exit
+fi
+
 echo "Installing dotfiles from $DOTFILES"
 
 # Hyprland WM
@@ -35,7 +115,8 @@ link "$DOTFILES/fastfetch"  "$HOME/.config/fastfetch"
 link "$DOTFILES/yazi"       "$HOME/.config/yazi"
 link "$DOTFILES/nvim"       "$HOME/.config/nvim"
 link "$DOTFILES/starship/starship.toml" "$HOME/.config/starship.toml"
-link "$DOTFILES/tmux/tmux.conf"         "$HOME/.config/tmux/tmux.conf"
+TMUX_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
+link "$DOTFILES/tmux/tmux.conf"         "$TMUX_CONFIG"
 link "$DOTFILES/zshrc/.zshrc"           "$HOME/.zshrc"
 link "$DOTFILES/vim/.vimrc"             "$HOME/.vimrc"
 
@@ -53,6 +134,12 @@ if [[ ! -s "$HOME/.config/current-theme" ]]; then
     printf '%s\n' catppuccin-mocha > "$HOME/.config/current-theme"
 fi
 "$HOME/.config/scripts/theme-adapters.sh"
+
+if ! command -v tmux >/dev/null; then
+    echo "tmux is not installed. Run ./install.sh again after installing tmux." >&2
+elif ! install_tmux_plugins; then
+    echo "tmux plugin setup failed. Run ./install.sh again or use Ctrl+A, then Shift+I in tmux if TPM is installed." >&2
+fi
 
 echo "Done."
 

@@ -3,8 +3,9 @@
 /rofi/colors.rasi
 /swaync/colors.css
 
-# MPD runtime files.
+# MPD runtime files written through the linked configuration directory.
 /mpd/database
 /mpd/log
+/mpd/pid
 /mpd/state
 /mpd/sticker.sql

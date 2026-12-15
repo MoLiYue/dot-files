@@ -34,7 +34,7 @@ activate_theme_dir() {
 reload_apps() {
     killall -SIGUSR2 waybar 2>/dev/null || true
     pkill -USR1 kitty 2>/dev/null || true
-    swaync-client --reload-css 2>/dev/null || true
+    timeout 2s swaync-client --reload-css 2>/dev/null || true
 }
 
 reload_hyprland() {

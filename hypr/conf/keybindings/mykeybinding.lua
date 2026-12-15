@@ -27,6 +27,12 @@ hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
 -- Theme selector.
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/scripts/theme-selector.sh"))
 
+hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd([[
+    selected=$(wl-paste --primary --no-newline) && [ -n "$selected" ] &&
+        printf '%s' "$selected" | curl --fail --silent --show-error --data-binary @- http://127.0.0.1:60828/translate
+]]))
+hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd("~/.config/scripts/manggo-translate.py"))
+
 -- Wallpaper selector.
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/scripts/wallpaper-selector.sh"))
 
