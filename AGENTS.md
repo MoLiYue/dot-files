@@ -16,11 +16,11 @@ Personal Arch Linux / Hyprland dotfiles. The repo is the source of truth; `insta
 
 ## Theme system (biggest gotcha)
 - One active source: `~/.config/theme-current` → `themes/<name>/apps/` (preset) or `~/.cache/mlyue-theme/wallpaper/` (Matugen output).
-- An activated theme directory must contain all five non-empty files: `waybar.css`, `rofi.rasi`, `kitty.conf`, `swaync.css`, `hyprland.lua`. Activation fails otherwise.
-- `theme-adapters.sh` creates absolute-target symlinks `waybar/colors.css`, `rofi/colors.rasi`, `swaync/colors.css`. They are gitignored runtime files — never commit them.
+- An activated theme directory must contain all seven shared non-empty files (`waybar.css`, `rofi.rasi`, `kitty.conf`, `tmux.conf`, `nvim.lua`, `swaync.css`, `hyprland.lua`) plus the complete `fcitx5/` directory checked by the three theme scripts. Activation fails otherwise.
+- `theme-adapters.sh` creates absolute-target symlinks `waybar/colors.css`, `rofi/colors.rasi`, `swaync/colors.css`, plus the Kitty/tmux/Neovim adapters and `XDG_DATA_HOME/fcitx5/themes/mlyue`. App-local adapter files are gitignored runtime files — never commit them. It only changes Fcitx's theme and tray color options, preserving other input settings.
 - Waybar/Rofi/SwayNC only include those same-directory adapters. Do not use `../theme-current` in app configs: the config dirs are symlinks, so `..` resolves inside this repo. Hyprland reads the absolute `config_home .. "/theme-current/hyprland.lua"` path.
 - `~/.config/current-theme` stores either a preset name or `wallpaper`; it is what login restore reads.
-- Adding a preset: create `themes/<name>/colors.sh` with the `BG`/`FG`/`ACCENT`/`HYPR_*` variables consumed by `apply-theme.sh`, plus an optional `apps/` dir. Without `apps/`, `apply-theme.sh` renders the five adapters into the cache from `colors.sh`.
+- Adding a preset: create `themes/<name>/colors.sh` with the `BG`/`FG`/`ACCENT`/`HYPR_*` variables consumed by `apply-theme.sh`, plus an optional `apps/` dir. Without `apps/`, `apply-theme.sh` renders the seven shared adapters and complete `fcitx5/` theme into the cache from `colors.sh`.
 - Matugen templates live in `matugen/templates/` and are wired to `~/.cache/mlyue-theme/wallpaper/` in `matugen/config.toml`. Keep `reload_apps = false` and `set_wallpaper = false`; the scripts own reloading and wallpaper setting.
 
 ## Other

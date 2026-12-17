@@ -34,3 +34,36 @@ output_path = "~/.cache/mlyue-theme/wallpaper/hyprland.lua"
 [templates.swaync-colors]
 input_path = "~/.config/matugen/templates/swaync-colors.css"
 output_path = "~/.cache/mlyue-theme/wallpaper/swaync.css"
+
+# Fcitx reads its theme and images as one self-contained Classic UI theme.
+[templates.fcitx5-theme]
+input_path = "~/.config/matugen/templates/fcitx5-theme.conf"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/theme.conf"
+
+[templates.fcitx5-panel]
+input_path = "~/.config/matugen/templates/fcitx5-panel.svg"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/panel.svg"
+
+[templates.fcitx5-highlight]
+input_path = "~/.config/matugen/templates/fcitx5-highlight.svg"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/highlight.svg"
+
+[templates.fcitx5-prev]
+input_path = "~/.config/matugen/templates/fcitx5-prev.svg"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/prev.svg"
+
+[templates.fcitx5-next]
+input_path = "~/.config/matugen/templates/fcitx5-next.svg"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/next.svg"
+
+[templates.fcitx5-arrow]
+input_path = "~/.config/matugen/templates/fcitx5-arrow.svg"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/arrow.svg"
+
+[templates.fcitx5-radio]
+input_path = "~/.config/matugen/templates/fcitx5-radio.svg"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/radio.svg"
+
+[templates.fcitx5-tray]
+input_path = "~/.config/matugen/templates/fcitx5-tray.conf"
+output_path = "~/.cache/mlyue-theme/wallpaper/fcitx5/tray.conf"

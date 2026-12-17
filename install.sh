@@ -148,6 +148,9 @@ if [[ ! -s "$HOME/.config/current-theme" ]]; then
     printf '%s\n' catppuccin-mocha > "$HOME/.config/current-theme"
 fi
 "$HOME/.config/scripts/theme-adapters.sh"
+if command -v fcitx5-remote >/dev/null 2>&1; then
+    timeout 2s fcitx5-remote -r >/dev/null 2>&1 || true
+fi
 
 if ! bash "$DOTFILES/scripts/install-wallpapers.sh"; then
     echo "Wallpaper download failed. Re-run scripts/install-wallpapers.sh to retry." >&2

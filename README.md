@@ -13,10 +13,10 @@ git submodule update --init --recursive
 
 ## 统一主题与壁纸轮播
 
-[统一主题、壁纸与终端配色](docs/theme-and-wallpaper.md) 记录完整使用和维护说明，包括：
+[统一主题、壁纸与应用配色](docs/theme-and-wallpaper.md) 记录完整使用和维护说明，包括：
 
 - 固定预设与 Matugen 壁纸取色的匹配规则。
-- Hyprland、Waybar、Rofi、Kitty、SwayNC、tmux、Neovim 和 lualine 联动。
+- Hyprland、Waybar、Rofi、Kitty、SwayNC、tmux、Neovim、lualine 和 Fcitx 5 联动。
 - 每 15 分钟随机轮播、systemd 管理和壁纸库安装。
 - 主题适配文件、运行中热刷新及常见故障排查。
 

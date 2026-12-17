@@ -1,10 +1,10 @@
-# 统一主题、壁纸与终端配色
+# 统一主题、壁纸与应用配色
 
-本文档记录固定主题、Matugen 壁纸取色、15 分钟随机轮播，以及 tmux、Neovim 和 lualine 的联动方式。
+本文档记录固定主题、Matugen 壁纸取色、15 分钟随机轮播，以及 tmux、Neovim、lualine 和 Fcitx 5 的联动方式。
 
 ## 功能总览
 
-统一主题为七类组件提供配置。lualine 复用 Neovim 色板，不需要第八份文件。
+统一主题为八类组件提供配置。lualine 复用 Neovim 色板；Fcitx 使用包含颜色配置和 SVG 资源的完整皮肤目录。
 
 | 组件 | 联动内容 | 生效方式 |
 | --- | --- | --- |
@@ -15,8 +15,9 @@
 | SwayNC | 通知弹窗、通知中心、文字、按钮和强调色 | `--reload-css` 立即生效 |
 | tmux | 状态栏、窗口列表、窗格边框、消息和复制模式 | 重新加载颜色文件，无需重启会话 |
 | Neovim + lualine | Catppuccin 高亮体系、插件集成和状态栏 | 新实例自动读取；支持已打开实例热刷新 |
+| Fcitx 5 | 候选词、预编辑、菜单、圆角背景、图标和托盘文字颜色 | `fcitx5-remote -r` 热刷新，无需重启输入法 |
 
-Matugen 模板和固定预设都输出以下七个文件：
+Matugen 模板和固定预设都输出七个通用适配文件和一个完整 Fcitx 皮肤目录：
 
 ```text
 waybar.css
@@ -26,6 +27,15 @@ tmux.conf
 nvim.lua
 swaync.css
 hyprland.lua
+fcitx5/
+├── theme.conf
+├── panel.svg
+├── highlight.svg
+├── prev.svg
+├── next.svg
+├── arrow.svg
+├── radio.svg
+└── tray.conf
 ```
 
 活动主题缺少其中任何一个非空文件时，都会被视为不完整，而不是静默使用半套配色。
@@ -141,7 +151,7 @@ systemctl --user enable --now wallpaper-rotation.timer
 systemctl --user start wallpaper-rotation.service
 ```
 
-服务环境包含 Nix 和 `~/.local/bin`，因此定时器环境中的 `matugen`、`awww`、`hyprctl`、`tmux` 和 `nvim` 不依赖交互式 Shell 的 PATH。
+服务环境包含 Nix 和 `~/.local/bin`，因此定时器环境中的 `matugen`、`awww`、`hyprctl`、`tmux`、`nvim` 和 `fcitx5-remote` 不依赖交互式 Shell 的 PATH。
 
 登录时由 `scripts/desktop-ui.sh` 恢复上次状态，再启动 SwayNC 和 Waybar。恢复失败时回退到 Catppuccin Mocha。
 
@@ -151,8 +161,9 @@ systemctl --user start wallpaper-rotation.service
 
 1. 创建预设对应的壁纸目录。
 2. 链接 `systemd/user/` 中的 service 和 timer。
-3. 调用 `scripts/install-wallpapers.sh` 安装壁纸。
-4. 启用 `wallpaper-rotation.timer`。
+3. 链接当前主题，包括 Fcitx 的 `mlyue` 皮肤，并保留其他输入设置。
+4. 调用 `scripts/install-wallpapers.sh` 安装壁纸。
+5. 启用 `wallpaper-rotation.timer`。
 
 壁纸安装脚本包含：
 
@@ -176,15 +187,16 @@ rurudo 图片不裁剪、不加工，来源与作品页记录于：
 活动主题通过以下绝对目标适配链接供各程序读取：
 
 ```text
-waybar/colors.css           -> 当前主题的 waybar.css
-rofi/colors.rasi            -> 当前主题的 rofi.rasi
-kitty/colors.conf           -> 当前主题的 kitty.conf
-tmux/colors.conf            -> 当前主题的 tmux.conf
-nvim/lua/themes/current.lua -> 当前主题的 nvim.lua
-swaync/colors.css           -> 当前主题的 swaync.css
+~/.config/waybar/colors.css           -> 当前主题的 waybar.css
+~/.config/rofi/colors.rasi            -> 当前主题的 rofi.rasi
+~/.config/kitty/colors.conf           -> 当前主题的 kitty.conf
+~/.config/tmux/colors.conf            -> 当前主题的 tmux.conf
+~/.config/nvim/lua/themes/current.lua -> 当前主题的 nvim.lua
+~/.config/swaync/colors.css           -> 当前主题的 swaync.css
+~/.local/share/fcitx5/themes/mlyue    -> 当前主题的 fcitx5/
 ```
 
-这些链接由 `scripts/theme-adapters.sh` 维护，是运行时文件，不应提交。
+这些链接由 `scripts/theme-adapters.sh` 维护，是运行时文件，不应提交。Fcitx 链接包含完整目录，因此皮肤里的相对 SVG 引用始终在同步后的主题内部解析。
 
 不要在 Waybar、Rofi、Kitty、tmux 或 Neovim 的配置中使用 `../theme-current` 相对寻址。`~/.config/<app>` 本身可能链接到仓库，内核会先解析该链接，再从仓库中的实际目录处理 `..`，最终访问错误位置。Hyprland 使用配置目录拼出的绝对路径读取 `theme-current/hyprland.lua`，不受这一限制。
 
@@ -228,6 +240,33 @@ lualine 不再加载旧的硬编码 `themes.catppuccin_lualine` 表，因此模�
 
 返回 `2` 表示命令可用；`0` 通常表示这是尚未加载新版配置的旧实例。
 
+## Fcitx 5 联动
+
+Fcitx 5 的 Classic UI 使用统一皮肤名 `mlyue`。活动主题中的 `fcitx5/` 包含：
+
+- `theme.conf`：普通候选词、预编辑、选中候选词、菜单和翻页按钮的颜色与布局。
+- `panel.svg`、`highlight.svg`：随色板生成的圆角背景和候选词高亮，不会残留旧 Mauve 色块。
+- `prev.svg`、`next.svg`、`arrow.svg`、`radio.svg`：翻页、子菜单和菜单标记图标。
+- `tray.conf`：供适配脚本写入 Classic UI 的托盘文字与描边颜色，不由 Fcitx 直接加载。
+
+`theme-adapters.sh` 仅在 `~/.config/fcitx5/conf/classicui.conf` 中维护以下设置：
+
+```text
+Theme=mlyue
+TrayTextColor=<当前前景色>
+TrayOutlineColor=<当前深色背景色>
+```
+
+如果配置已有 `ThemeDark`，也会将其设为 `mlyue`；不会擅自启用自动深色模式。字体、字号、每页候选词数量、输入法、快捷键和其他现有设置均保留。原来的 `catppuccin-mocha-mauve` 皮肤目录不会被删除，仍可手动选回。
+
+换色完成后，`wallpaper.sh`、`apply-theme.sh` 和根目录安装脚本会通过 DBus 执行：
+
+```bash
+fcitx5-remote -r
+```
+
+这会重新读取 Classic UI 配置和同名皮肤，**不会执行 `fcitx5 -r --replace`，也不会重启 Fcitx 进程**。手动编辑当前皮肤后可使用同一命令刷新。
+
 ## Matugen 配置约定
 
 `matugen/config.toml` 中保留：
@@ -242,9 +281,9 @@ set_wallpaper = false
 
 1. 在 `matugen/config.toml` 注册输入和输出路径。
 2. 将输出加入三个主题完整性检查：`wallpaper.sh`、`apply-theme.sh` 和 `theme-adapters.sh`。
-3. 为无 `apps/` 的固定预设在 `render_legacy_preset()` 中生成同名文件。
+3. 为无 `apps/` 的固定预设补上生成逻辑；Fcitx 等包含多份资源的应用可以拆成独立渲染函数。
 4. 为带静态 `apps/` 的预设补齐对应文件。
-5. 如果需要同目录适配链接，在 `theme-adapters.sh` 中增加链接，并加入相应配置的 `.gitignore`。
+5. 如果需要同目录适配链接，在 `theme-adapters.sh` 中增加链接，并将仓库内的运行时文件加入相应 `.gitignore`。
 6. 在 `reload_apps()` 或 `reload-terminal-themes.sh` 中补充必要的运行中刷新行为。
 
 ## 当前未联动范围
@@ -268,9 +307,11 @@ readlink -f ~/.config/theme-current
 readlink ~/.config/waybar/colors.css
 readlink ~/.config/tmux/colors.conf
 readlink ~/.config/nvim/lua/themes/current.lua
+readlink ~/.local/share/fcitx5/themes/mlyue
+grep -E '^(Theme|TrayTextColor|TrayOutlineColor)=' ~/.config/fcitx5/conf/classicui.conf
 ```
 
-`current-theme` 为 `wallpaper` 时，七个适配目标应位于 `~/.cache/mlyue-theme/wallpaper/`；为固定预设名称时，应指向该预设的静态或生成目录。
+`current-theme` 为 `wallpaper` 时，通用适配目标与 Fcitx 皮肤应位于 `~/.cache/mlyue-theme/wallpaper/`；为固定预设名称时，应指向该预设的静态或生成目录。
 
 ### Waybar 没有换色
 
@@ -305,6 +346,25 @@ include colors.conf
 ~/.config/scripts/reload-terminal-themes.sh
 ```
 
+### Fcitx 候选词没有换色
+
+先检查皮肤链接与 Classic UI 设置：
+
+```bash
+readlink -f ~/.local/share/fcitx5/themes/mlyue
+grep -E '^(Theme|TrayTextColor|TrayOutlineColor)=' ~/.config/fcitx5/conf/classicui.conf
+fcitx5-remote -r
+```
+
+`Theme` 应为 `mlyue`，皮肤目录中的八个文件都应存在且非空。仅调用 `fcitx5 --version` 可能显示 APT 版本；要确认实际运行版本，应结合进程路径检查，例如：
+
+```bash
+pgrep -af fcitx5
+readlink -f "/proc/$(pgrep -o -x fcitx5)/exe"
+```
+
+Nix 包装进程的进程名可能不同，优先使用 `pgrep -af fcitx5` 输出中的 PID。不要用 `fcitx5 -r --replace` 做每 15 分钟的常规换色，因为它会替换输入法进程。
+
 ### 壁纸服务看起来没有取色
 
 服务退出码为 0 只能说明流程执行完成，还应分别检查生成文件、适配链接和运行中程序：
@@ -322,14 +382,16 @@ systemctl --user is-active wallpaper-rotation.timer
 | 文件 | 用途 |
 | --- | --- |
 | `scripts/wallpaper.sh` | 壁纸选择、随机轮播、固定目录识别、Matugen 执行 |
-| `scripts/apply-theme.sh` | 固定预设应用、无静态 `apps/` 的七类配置生成 |
-| `scripts/theme-adapters.sh` | 当前主题完整性检查与适配链接维护 |
+| `scripts/apply-theme.sh` | 固定预设应用、无静态 `apps/` 的完整配色及 Fcitx 皮肤生成 |
+| `scripts/theme-adapters.sh` | 当前主题完整性检查、适配链接和 Fcitx 皮肤／托盘设置维护 |
 | `scripts/reload-terminal-themes.sh` | tmux 与 Neovim 运行中热刷新 |
 | `scripts/wallpaper-selector.sh` | Rofi 壁纸选择器 |
 | `scripts/theme-selector.sh` | Rofi 固定主题选择器 |
 | `scripts/install-wallpapers.sh` | 单图、完整图库和 rurudo 作品的幂等安装 |
 | `scripts/desktop-ui.sh` | 登录时恢复主题和壁纸，再启动桌面 UI |
-| `matugen/config.toml` | 七个 Matugen 模板及输出路径 |
+| `matugen/config.toml` | 通用 Matugen 模板及 Fcitx 主题／SVG／托盘输出路径 |
+| `matugen/templates/fcitx5-*` | Matugen 的 Fcitx 皮肤与矢量资源模板 |
+| `themes/catppuccin-mocha/apps/fcitx5/` | Catppuccin 的静态 Fcitx 完整皮肤 |
 | `nvim/lua/config/theme.lua` | Catppuccin 色板覆盖、重新编译和 `MLYThemeReload` |
 | `nvim/lua/plugins/lualine.lua` | lualine 自动主题设置 |
 | `tmux/tmux.conf` | TPM 后加载颜色适配文件 |

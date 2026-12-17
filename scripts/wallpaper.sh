@@ -18,7 +18,13 @@ QUIET=false
 
 activate_theme_dir() {
     local required
-    for required in waybar.css rofi.rasi kitty.conf tmux.conf nvim.lua swaync.css hyprland.lua; do
+    local -a required_files=(
+        waybar.css rofi.rasi kitty.conf tmux.conf nvim.lua swaync.css hyprland.lua
+        fcitx5/theme.conf fcitx5/panel.svg fcitx5/highlight.svg
+        fcitx5/prev.svg fcitx5/next.svg fcitx5/arrow.svg fcitx5/radio.svg
+        fcitx5/tray.conf
+    )
+    for required in "${required_files[@]}"; do
         [[ -s "$WALLPAPER_THEME/$required" ]] || {
             echo "Matugen output missing: $WALLPAPER_THEME/$required" >&2
             return 1
@@ -37,6 +43,9 @@ reload_apps() {
     killall -SIGUSR2 .waybar-wrapped 2>/dev/null || true
     pkill -USR1 kitty 2>/dev/null || true
     timeout 2s swaync-client --reload-css 2>/dev/null || true
+    if command -v fcitx5-remote >/dev/null 2>&1; then
+        timeout 2s fcitx5-remote -r >/dev/null 2>&1 || true
+    fi
     "$CONFIG_HOME/scripts/reload-terminal-themes.sh" || true
 }
 

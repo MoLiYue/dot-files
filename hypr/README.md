@@ -165,8 +165,8 @@ Wlogout 目前没有用户级样式配置，仍是系统默认的深色紫色外
 
 ## 主题与配色
 
-完整的主题、壁纸轮播、tmux／Neovim／lualine 联动和排查说明见
-[统一主题、壁纸与终端配色](../docs/theme-and-wallpaper.md)。本节保留桌面侧结构速览。
+完整的主题、壁纸轮播、tmux／Neovim／lualine／Fcitx 5 联动和排查说明见
+[统一主题、壁纸与应用配色](../docs/theme-and-wallpaper.md)。本节保留桌面侧结构速览。
 
 所有组件都从统一入口 `~/.config/theme-current/` 读取颜色。默认主题是仓库内
 `themes/catppuccin-mocha/apps/`，其中为每个应用提供独立的颜色适配文件：
@@ -179,12 +179,13 @@ themes/catppuccin-mocha/apps/
 ├── tmux.conf
 ├── nvim.lua
 ├── swaync.css
-└── hyprland.lua
+├── hyprland.lua
+└── fcitx5/                 完整 Classic UI 皮肤及 SVG 资源
         │
         └── ~/.config/theme-current -> 上述目录
 ```
 
-选择没有对应固定主题的壁纸时，Matugen 将同样的七种格式生成到
+选择没有对应固定主题的壁纸时，Matugen 将同样的通用适配文件和 Fcitx 皮肤生成到
 `~/.cache/mlyue-theme/wallpaper/`，随后原子切换同一个入口。位于预设同名目录中的
 壁纸则保留对应的固定配色：
 
@@ -208,10 +209,12 @@ kitty/colors.conf             -> 当前主题的 kitty.conf
 tmux/colors.conf              -> 当前主题的 tmux.conf
 nvim/lua/themes/current.lua   -> 当前主题的 nvim.lua
 swaync/colors.css             -> 当前主题的 swaync.css
+~/.local/share/fcitx5/themes/mlyue -> 当前主题的 fcitx5/
 ```
 
 - Hyprland 使用配置目录下的绝对路径读取 `theme-current`
 - Waybar、Rofi、Kitty、tmux、Neovim 和 SwayNC 只读取同目录的运行时适配链接
+- Fcitx 使用完整的 `mlyue` 皮肤目录；换色后通过 `fcitx5-remote -r` 重读配置和 SVG，不重启输入法
 - tmux 在 TPM/Catppuccin 加载后导入适配文件，换色时仅覆盖颜色与现有布局格式，无需重启会话
 - Neovim 使用 Catppuccin 的 `color_overrides.mocha`，保留 Treesitter、LSP、Telescope 等集成；lualine 使用 `auto` 跟随当前色板
 - 新启动的 Neovim 自动读取当前主题，已加载新版配置的实例会在换色时通过本地 socket 热刷新；旧实例需重启一次以注册 `MLYThemeReload` 命令，也可手动执行该命令刷新

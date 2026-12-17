@@ -19,7 +19,13 @@ usage() {
 activate_theme_dir() {
     local target="$1"
     local required
-    for required in waybar.css rofi.rasi kitty.conf tmux.conf nvim.lua swaync.css hyprland.lua; do
+    local -a required_files=(
+        waybar.css rofi.rasi kitty.conf tmux.conf nvim.lua swaync.css hyprland.lua
+        fcitx5/theme.conf fcitx5/panel.svg fcitx5/highlight.svg
+        fcitx5/prev.svg fcitx5/next.svg fcitx5/arrow.svg fcitx5/radio.svg
+        fcitx5/tray.conf
+    )
+    for required in "${required_files[@]}"; do
         if [[ ! -s "$target/$required" ]]; then
             echo "Theme adapter missing: $target/$required" >&2
             return 1
@@ -38,12 +44,166 @@ reload_apps() {
     killall -SIGUSR2 .waybar-wrapped 2>/dev/null || true
     pkill -USR1 kitty 2>/dev/null || true
     timeout 2s swaync-client --reload-css 2>/dev/null || true
+    if command -v fcitx5-remote >/dev/null 2>&1; then
+        timeout 2s fcitx5-remote -r >/dev/null 2>&1 || true
+    fi
     "$CONFIG_HOME/scripts/reload-terminal-themes.sh" || true
 }
 
 reload_hyprland() {
     hyprctl eval "local c = dofile([=[$THEME_LINK/hyprland.lua]=]); hl.config({ general = { col = { active_border = { colors = c.active_border }, inactive_border = c.inactive_border } } })" \
         2>/dev/null || true
+}
+
+render_fcitx5_preset() {
+    local output="$1/fcitx5"
+    mkdir -p "$output"
+
+    cat > "$output/theme.conf" <<EOF
+# Generated from preset: $THEME_NAME
+[Metadata]
+Name=MLY ${THEME_DISPLAY_NAME:-$THEME_NAME}
+Version=1
+Author=MLY dotfiles
+Description=Generated fixed-preset colors for Fcitx 5 Classic UI
+SupportedScale=1
+
+[InputPanel]
+NormalColor=${FG}
+HighlightCandidateColor=${BG}
+HighlightColor=${MAUVE}
+HighlightBackgroundColor=${SURFACE0}
+CandidateLabelColor=${FG_DIM}
+HighlightCandidateLabelColor=${BG}
+CandidateCommentColor=${FG_DIM}
+HighlightCandidateCommentColor=${BG}
+FullWidthHighlight=True
+PageButtonAlignment=Last Candidate
+
+[InputPanel/TextMargin]
+Left=18
+Right=18
+Top=8
+Bottom=8
+
+[InputPanel/Background]
+Color=${SURFACE0}
+Image=panel.svg
+
+[InputPanel/Background/Margin]
+Left=10
+Right=10
+Top=10
+Bottom=10
+
+[InputPanel/Highlight]
+Color=${MAUVE}
+Image=highlight.svg
+
+[InputPanel/Highlight/Margin]
+Left=18
+Right=18
+Top=8
+Bottom=8
+
+[InputPanel/PrevPage]
+Image=prev.svg
+
+[InputPanel/PrevPage/ClickMargin]
+Left=5
+Right=5
+Top=4
+Bottom=4
+
+[InputPanel/NextPage]
+Image=next.svg
+
+[InputPanel/NextPage/ClickMargin]
+Left=5
+Right=5
+Top=4
+Bottom=4
+
+[Menu]
+NormalColor=${FG}
+HighlightCandidateColor=${BG}
+Spacing=3
+
+[Menu/Background]
+Color=${SURFACE0}
+
+[Menu/Background/Margin]
+Left=2
+Right=2
+Top=2
+Bottom=2
+
+[Menu/ContentMargin]
+Left=2
+Right=2
+Top=2
+Bottom=2
+
+[Menu/Highlight]
+Color=${PINK}
+
+[Menu/Highlight/Margin]
+Left=10
+Right=10
+Top=5
+Bottom=5
+
+[Menu/Separator]
+Color=${BG}
+
+[Menu/CheckBox]
+Image=radio.svg
+
+[Menu/SubMenu]
+Image=arrow.svg
+
+[Menu/TextMargin]
+Left=5
+Right=5
+Top=5
+Bottom=5
+EOF
+
+    cat > "$output/panel.svg" <<EOF
+<svg width="39" height="39" viewBox="0 0 39 39" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <rect width="39" height="39" rx="8" fill="${SURFACE0}"/>
+</svg>
+EOF
+    cat > "$output/highlight.svg" <<EOF
+<svg width="39" height="39" viewBox="0 0 39 39" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <rect width="39" height="39" rx="8" fill="${MAUVE}"/>
+</svg>
+EOF
+    cat > "$output/prev.svg" <<EOF
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 3.5 5 8l5 4.5" fill="none" stroke="${FG_DIM}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+EOF
+    cat > "$output/next.svg" <<EOF
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <path d="m6 3.5 5 4.5-5 4.5" fill="none" stroke="${FG_DIM}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+EOF
+    cat > "$output/arrow.svg" <<EOF
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <path d="m6 3.5 5 4.5-5 4.5" fill="none" stroke="${FG_DIM}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+EOF
+    cat > "$output/radio.svg" <<EOF
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="8" cy="8" r="4" fill="${MAUVE}"/>
+</svg>
+EOF
+    cat > "$output/tray.conf" <<EOF
+# Applied to fcitx5/conf/classicui.conf by theme-adapters.sh.
+TrayTextColor=${FG}
+TrayOutlineColor=${CRUST}
+EOF
 }
 
 render_legacy_preset() {
@@ -267,6 +427,7 @@ return {
 }
 EOF
 
+    render_fcitx5_preset "$output"
     printf '%s\n' "$output"
 }
 
