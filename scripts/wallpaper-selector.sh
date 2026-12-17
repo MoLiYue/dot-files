@@ -20,8 +20,11 @@ if [[ -z "$wallpapers" ]]; then
     exit 1
 fi
 
-# Build display list (basename for user, full path for lookup)
-display_list=$(echo "$wallpapers" | while read -r f; do basename "$f"; done)
+# Show paths relative to the wallpaper root so theme folders and duplicate
+# filenames in separate collections remain unambiguous.
+display_list=$(printf '%s\n' "$wallpapers" | while IFS= read -r f; do
+    printf '%s\n' "${f#"$WALLPAPER_DIR"/}"
+done)
 
 # Add "Random" option at top
 display_list=$(printf "🎲 Random\n%s" "$display_list")
@@ -37,9 +40,8 @@ selected=$(echo "$display_list" | "$HOME/.config/rofi/launch.sh" -dmenu \
 if [[ "$selected" == "🎲 Random" ]]; then
     "$SCRIPT_DIR/wallpaper.sh" random
 else
-    # Find full path from selection
-    full_path=$(echo "$wallpapers" | grep "/${selected}$" | head -1)
-    if [[ -n "$full_path" ]]; then
+    full_path="$WALLPAPER_DIR/$selected"
+    if [[ -f "$full_path" ]]; then
         "$SCRIPT_DIR/wallpaper.sh" "$full_path"
     else
         notify-send -u critical "Wallpaper Selector" "File not found: $selected"

@@ -1,6 +1,22 @@
 # Ubuntu 配置
 
-参阅 [Hyprland 在 Ubuntu 上的部署与排障记录](hyprland-troubleshooting.md)，其中记录了桌面会话、Waybar、Kitty、tmux 和企业微信的实测结果。
+## 文档索引
+
+以下文档均已集中保存在 `ubuntu/` 目录：
+
+| 文档 | 内容摘要 |
+| --- | --- |
+| [Hyprland 部署与排障](hyprland-troubleshooting.md) | Ubuntu 桌面会话、Waybar、Kitty、tmux、XWayland 和企业微信的实测记录。 |
+| [Kitty 与 Yazi PDF 预览](kitty-yazi-pdf-preview.md) | PDF 转换正常的诊断依据、Kitty 0.51.1 用户级安装、Hyprland `PATH` 修复，以及尚待开启的 tmux 图形透传。 |
+| [Kitty 字体与中文方框排障](kitty-fonts-maple-wenkai.md) | Maple Mono NF CN 与 LXGW WenKai Mono 的字体分工、安装验证和旧 Kitty 字体缓存问题。 |
+| [Yazi 的 Zoxide 与 fzf 集成](ubuntu-yazi-zoxide-fzf.md) | 升级 Ubuntu 旧版 Zoxide/fzf、迁移 Zoxide 数据库并验证 Yazi 目录跳转。 |
+| [Waybar 与 Calcure 日历](calcure-waybar-calendar.md) | Calcure 用户级安装、Waybar 时钟点击启动、中国节假日和调休日历生成。 |
+| [Hyprland 划词翻译与弹窗](translation.md) | Pot、Manggo、全局快捷键、浮动翻译窗口和相关配置位置。 |
+| [VS Code 密钥环与工作区](vscode-keyring-workspace.md) | Hyprland 下指定 GNOME Keyring 后端、适配新版窗口类并固定工作区。 |
+| [RustDesk 屏幕共享排障](rustdesk-hyprland-troubleshooting.md) | RustDesk 在 Hyprland/Wayland 下的 PipeWire、门户与 WirePlumber 排查记录。 |
+| [RustDesk 自动接受连接](rustdesk-auto-accept.md) | 使用永久密码自动接受远程连接，以及相应的安全注意事项。 |
+| [NetworkManager 禁用 IPv6](disable-ipv6-networkmanager.md) | 重新激活连接以应用 IPv6 设置、验证接口状态及可选的全局 sysctl 配置。 |
+| [内部域名 DNS 分流](network-issue-account-agile-robots.md) | 多网卡环境下 `account.agile-robots.com` 的 DNS 解析、路由检查与 `systemd-resolved` 分流方案。 |
 
 ## RustDesk 远程桌面
 
@@ -18,7 +34,9 @@
 
 | 资源 | 使用位置 |
 | --- | --- |
-| FiraCode Nerd Font、FiraCode Nerd Font Mono | Wofi、Kitty |
+| FiraCode Nerd Font、FiraCode Nerd Font Mono | Wofi |
+| Maple Mono NF CN | Kitty（英文和 Nerd 图标） |
+| LXGW WenKai Mono | Kitty（中文与全角字符） |
 | JetBrains Mono | Rofi、Waybar、SwayNC |
 | JetBrainsMono Nerd Font | Hyprlock |
 | Symbols Nerd Font | Waybar、SwayNC 的符号和图标 |
@@ -36,10 +54,10 @@
 如缺少依赖，可通过 APT 安装：
 
 ```bash
-sudo apt install ca-certificates curl fontconfig gtk-update-icon-cache xz-utils
+sudo apt install ca-certificates curl fontconfig gtk-update-icon-cache unzip xz-utils
 ```
 
-脚本从 Nerd Fonts v3.5.1 下载补丁字体，从 Ubuntu 22.04 软件包提取 JetBrains Mono、FontAwesome、Noto Sans 和 Papirus。默认安装到 `~/.local/share/fonts/dotfiles-ubuntu/` 和 `~/.local/share/icons/`。如果设置了 `XDG_DATA_HOME`，则以该目录为准。
+脚本从 Nerd Fonts v3.5.1 下载补丁字体，从 [Maple Mono v7.9](https://github.com/subframe7536/maple-font) 和 [LXGW WenKai v1.530](https://github.com/lxgw/LxgwWenKai) 下载终端字体，从 Ubuntu 22.04 软件包提取 JetBrains Mono、FontAwesome、Noto Sans 和 Papirus。默认安装到 `~/.local/share/fonts/dotfiles-ubuntu/` 和 `~/.local/share/icons/`。如果设置了 `XDG_DATA_HOME`，则以该目录为准。
 
 安装脚本会刷新 Fontconfig 缓存，并为新安装的 Papirus 主题生成图标缓存。验证脚本检查 Fontconfig 是否匹配配置指定的字体，以及用户目录中的图标主题索引是否可读。已运行的应用可以重新打开以加载这些资源。
 

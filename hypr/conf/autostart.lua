@@ -1,4 +1,5 @@
 hl.on("hyprland.start", function()
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
     hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
     hl.exec_cmd("udiskie --config ~/.config/udiskie/config.yml --menu-update-workaround")
     hl.exec_cmd("systemctl --user start mpd.service")

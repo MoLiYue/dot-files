@@ -11,6 +11,15 @@ git submodule update --init --recursive
 
 第一条命令会检出所有子模块，包括 Kitty 配置中的 Catppuccin 主题。已有的配置如果缺少 Kitty 主题，在仓库根目录重新运行这条命令，再打开新的 Kitty 窗口即可。
 
+## 统一主题与壁纸轮播
+
+[统一主题、壁纸与终端配色](docs/theme-and-wallpaper.md) 记录完整使用和维护说明，包括：
+
+- 固定预设与 Matugen 壁纸取色的匹配规则。
+- Hyprland、Waybar、Rofi、Kitty、SwayNC、tmux、Neovim 和 lualine 联动。
+- 每 15 分钟随机轮播、systemd 管理和壁纸库安装。
+- 主题适配文件、运行中热刷新及常见故障排查。
+
 ## RustDesk 远程桌面
 
 Arch Linux（x86_64）和 Ubuntu（x86_64、ARM64）都可以在仓库根目录运行：

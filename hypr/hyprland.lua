@@ -9,6 +9,15 @@ if not loaded then
     colors = dofile(default_theme)
 end
 
+-- Prefer user-installed binaries for applications spawned by Hyprland.
+local user_bin = os.getenv("HOME") .. "/.local/bin"
+local current_path = os.getenv("PATH") or ""
+if current_path == "" then
+    hl.env("PATH", user_bin)
+elseif not (":" .. current_path .. ":"):find(":" .. user_bin .. ":", 1, true) then
+    hl.env("PATH", user_bin .. ":" .. current_path)
+end
+
 require("conf/monitors/monitor")
 require("conf/autostart")
 require("conf/environments/default")
@@ -35,6 +44,8 @@ hl.config({
 
     decoration = {
         rounding = 10,
+        active_opacity = 1.0,
+        inactive_opacity = 0.8,
         blur = {
             enabled = true,
             size = 3,

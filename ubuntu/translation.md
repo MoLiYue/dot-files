@@ -30,8 +30,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [`conf/keybindings/mykeybinding.lua`](conf/keybindings/mykeybinding.lua) | 注册两个全局快捷键 |
-| [`conf/windowrules/windowrule.lua`](conf/windowrules/windowrule.lua) | 设置翻译弹窗的浮动和居中行为，以及 Pot 的窗口尺寸 |
+| [`conf/keybindings/mykeybinding.lua`](../hypr/conf/keybindings/mykeybinding.lua) | 注册两个全局快捷键 |
+| [`conf/windowrules/windowrule.lua`](../hypr/conf/windowrules/windowrule.lua) | 设置翻译弹窗的浮动和居中行为，以及 Pot 的窗口尺寸 |
 | [`scripts/manggo-translate.py`](../scripts/manggo-translate.py) | 调用 Manggo 托盘菜单或启动输入翻译，使用系统 Python 3 和 `dbus-python` |
 
 修改配置后运行 `hyprctl reload`，再用 `hyprctl configerrors` 检查配置。可用 `hyprctl binds` 查看快捷键，用 `hyprctl clients -j` 确认 Pot 的 `Translate` 和 Manggo 的 `Translation` 窗口显示为浮动。上述窗口和快捷键均已在本机会话中验证，Hyprland 未报告配置错误。

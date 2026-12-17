@@ -97,6 +97,14 @@ fi
 
 echo "Installing dotfiles from $DOTFILES"
 
+# User data directories. Top-level wallpaper directories matching a preset
+# name keep that preset's colors; other wallpaper locations use Matugen.
+mkdir -p "$HOME/Pictures/wallpapers"
+for theme_path in "$DOTFILES/themes"/*; do
+    [[ -f "$theme_path/colors.sh" ]] || continue
+    mkdir -p "$HOME/Pictures/wallpapers/${theme_path##*/}"
+done
+
 # Hyprland WM
 link "$DOTFILES/hypr"       "$HOME/.config/hypr"
 link "$DOTFILES/waybar"     "$HOME/.config/waybar"
@@ -109,6 +117,12 @@ link "$DOTFILES/themes"     "$HOME/.config/themes"
 link "$DOTFILES/scripts"    "$HOME/.config/scripts"
 link "$DOTFILES/kitty"      "$HOME/.config/kitty"
 link "$DOTFILES/udiskie"    "$HOME/.config/udiskie"
+
+# systemd user units
+link "$DOTFILES/systemd/user/wallpaper-rotation.service" \
+    "$HOME/.config/systemd/user/wallpaper-rotation.service"
+link "$DOTFILES/systemd/user/wallpaper-rotation.timer" \
+    "$HOME/.config/systemd/user/wallpaper-rotation.timer"
 
 # General tools
 link "$DOTFILES/fastfetch"  "$HOME/.config/fastfetch"
@@ -134,6 +148,17 @@ if [[ ! -s "$HOME/.config/current-theme" ]]; then
     printf '%s\n' catppuccin-mocha > "$HOME/.config/current-theme"
 fi
 "$HOME/.config/scripts/theme-adapters.sh"
+
+if ! bash "$DOTFILES/scripts/install-wallpapers.sh"; then
+    echo "Wallpaper download failed. Re-run scripts/install-wallpapers.sh to retry." >&2
+fi
+
+if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+    systemctl --user daemon-reload
+    systemctl --user enable --now wallpaper-rotation.timer
+else
+    echo "systemd user session unavailable; wallpaper rotation was not enabled." >&2
+fi
 
 if ! command -v tmux >/dev/null; then
     echo "tmux is not installed. Run ./install.sh again after installing tmux." >&2

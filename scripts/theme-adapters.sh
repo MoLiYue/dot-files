@@ -10,7 +10,7 @@ STATE_FILE="$CONFIG_HOME/current-theme"
 
 theme_is_complete() {
     local theme_dir="$1" required
-    for required in waybar.css rofi.rasi kitty.conf swaync.css hyprland.lua; do
+    for required in waybar.css rofi.rasi kitty.conf tmux.conf nvim.lua swaync.css hyprland.lua; do
         [[ -s "$theme_dir/$required" ]] || return 1
     done
 }
@@ -70,4 +70,7 @@ fi
 # if theme-current is later missing, and none of their targets contain `..`.
 link_adapter "$active_dir/waybar.css" "$CONFIG_HOME/waybar/colors.css"
 link_adapter "$active_dir/rofi.rasi" "$CONFIG_HOME/rofi/colors.rasi"
+link_adapter "$active_dir/kitty.conf" "$CONFIG_HOME/kitty/colors.conf"
+link_adapter "$active_dir/tmux.conf" "$CONFIG_HOME/tmux/colors.conf"
+link_adapter "$active_dir/nvim.lua" "$CONFIG_HOME/nvim/lua/themes/current.lua"
 link_adapter "$active_dir/swaync.css" "$CONFIG_HOME/swaync/colors.css"

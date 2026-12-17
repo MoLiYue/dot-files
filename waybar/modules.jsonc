@@ -97,14 +97,14 @@
     "clock#auckland": {
         "timezone": "Pacific/Auckland",
         "format": "AKL {:%H:%M}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "AKL {:%Y-%m-%d}"
+        "tooltip": false,
+        "on-click": "kitty --class waybar-tool /home/yilinhe/.local/bin/calcure"
     },
     "clock#shanghai": {
         "timezone": "Asia/Shanghai",
         "format": "SHA {:%H:%M}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "SHA {:%Y-%m-%d}"
+        "tooltip": false,
+        "on-click": "kitty --class waybar-tool /home/yilinhe/.local/bin/calcure"
     },
     "cpu": {
         "interval": 5,

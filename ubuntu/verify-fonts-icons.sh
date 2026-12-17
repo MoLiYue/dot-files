@@ -8,6 +8,8 @@ families=(
     'FiraCode Nerd Font Mono'
     'JetBrains Mono'
     'JetBrainsMono Nerd Font'
+    'LXGW WenKai Mono'
+    'Maple Mono NF CN'
     'Symbols Nerd Font'
     'FontAwesome'
     'Noto Sans'

@@ -19,6 +19,14 @@ output_path = "~/.cache/mlyue-theme/wallpaper/rofi.rasi"
 input_path = "~/.config/matugen/templates/kitty-colors.conf"
 output_path = "~/.cache/mlyue-theme/wallpaper/kitty.conf"
 
+[templates.tmux-colors]
+input_path = "~/.config/matugen/templates/tmux-colors.conf"
+output_path = "~/.cache/mlyue-theme/wallpaper/tmux.conf"
+
+[templates.nvim-colors]
+input_path = "~/.config/matugen/templates/nvim-colors.lua"
+output_path = "~/.cache/mlyue-theme/wallpaper/nvim.lua"
+
 [templates.hyprland-colors]
 input_path = "~/.config/matugen/templates/hyprland-colors.lua"
 output_path = "~/.cache/mlyue-theme/wallpaper/hyprland.lua"

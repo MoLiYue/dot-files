@@ -10,15 +10,16 @@ THEME_LINK="$CONFIG_HOME/theme-current"
 STATE_FILE="$CONFIG_HOME/current-theme"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 QUIET=false
+SET_WALLPAPER=true
 
 usage() {
-    echo "Usage: apply-theme.sh [--restore] <theme-name> | --wallpaper <image>" >&2
+    echo "Usage: apply-theme.sh [--restore] [--no-wallpaper] <theme-name> | --wallpaper <image>" >&2
 }
 
 activate_theme_dir() {
     local target="$1"
     local required
-    for required in waybar.css rofi.rasi kitty.conf swaync.css hyprland.lua; do
+    for required in waybar.css rofi.rasi kitty.conf tmux.conf nvim.lua swaync.css hyprland.lua; do
         if [[ ! -s "$target/$required" ]]; then
             echo "Theme adapter missing: $target/$required" >&2
             return 1
@@ -32,9 +33,12 @@ activate_theme_dir() {
 }
 
 reload_apps() {
+    # Nix wrappers can rename long-running processes (for example .waybar-wrapped).
     killall -SIGUSR2 waybar 2>/dev/null || true
+    killall -SIGUSR2 .waybar-wrapped 2>/dev/null || true
     pkill -USR1 kitty 2>/dev/null || true
     timeout 2s swaync-client --reload-css 2>/dev/null || true
+    "$CONFIG_HOME/scripts/reload-terminal-themes.sh" || true
 }
 
 reload_hyprland() {
@@ -170,6 +174,32 @@ color14 ${TEAL}
 color15 ${FG_DIM}
 EOF
 
+    cat > "$output/tmux.conf" <<EOF
+# Generated from preset: $THEME_NAME
+set -g status-style "bg=${BG},fg=${FG}"
+set -g status-bg "${BG}"
+set -g status-fg "${FG}"
+set -g status-left ""
+set -g status-right "#[fg=${PINK},bg=${BG},nobold,nounderscore,noitalics]#[fg=${BG},bg=${PINK},nobold,nounderscore,noitalics] #[fg=${FG},bg=${SURFACE0}] #W#[fg=${SURFACE0},bg=${SURFACE0},nobold,nounderscore,noitalics]█#[fg=#{?client_prefix,${RED},${GREEN}},bg=${SURFACE0},nobold,nounderscore,noitalics]#[fg=${BG},bg=#{?client_prefix,${RED},${GREEN}},nobold,nounderscore,noitalics] #[fg=${FG},bg=${SURFACE0}] #S#[fg=${SURFACE0},bg=${SURFACE0},nobold,nounderscore,noitalics]█"
+
+set -g message-style "fg=${TEAL},bg=${SURFACE0},align=centre"
+set -g message-command-style "fg=${TEAL},bg=${SURFACE0},align=centre"
+set -g mode-style "fg=${PINK},bg=${SURFACE2},bold"
+
+set -g display-panes-colour "${ACCENT}"
+set -g display-panes-active-colour "${RED}"
+set -g display-panes-border-style "bg=${SURFACE0},fg=${FG_DIM}"
+set -g pane-border-style "fg=${SURFACE0}"
+set -g pane-active-border-style "fg=${PEACH}"
+set -g pane-scrollbars-style "bg=${SURFACE0},fg=${FG_DIM},width=1,pad=0"
+set -g clock-mode-colour "${ACCENT}"
+
+setw -g window-status-style "fg=${FG},bg=${BG},none"
+setw -g window-status-activity-style "fg=${FG},bg=${BG},none"
+setw -g window-status-format "#[fg=${ACCENT},bg=${BG}]█#[fg=${SURFACE0},bg=${ACCENT}]#I#[fg=${ACCENT},bg=${SURFACE0},nobold,nounderscore,noitalics]█ #[fg=${FG},bg=${SURFACE0}]#{b:pane_current_path}#[fg=${SURFACE0},bg=${BG},nobold,nounderscore,noitalics]█"
+setw -g window-status-current-format "#[fg=${PEACH},bg=${BG}]█#[fg=${BG},bg=${PEACH}]#I#[fg=${PEACH},bg=${BG},nobold,nounderscore,noitalics]█ #[fg=${FG},bg=${BG}]#{b:pane_current_path}#[fg=${BG},bg=${BG},nobold,nounderscore,noitalics]█"
+EOF
+
     cat > "$output/swaync.css" <<EOF
 /* Generated from preset: $THEME_NAME */
 @define-color primary ${ACCENT};
@@ -204,13 +234,50 @@ return {
 }
 EOF
 
+    cat > "$output/nvim.lua" <<EOF
+-- Generated from preset: $THEME_NAME
+return {
+    rosewater = "${FG}",
+    flamingo = "${PINK}",
+    pink = "${PINK}",
+    mauve = "${MAUVE}",
+    red = "${RED}",
+    maroon = "${RED}",
+    peach = "${PEACH}",
+    yellow = "${YELLOW}",
+    green = "${GREEN}",
+    teal = "${TEAL}",
+    sky = "${ACCENT_ALT}",
+    sapphire = "${ACCENT}",
+    blue = "${ACCENT}",
+    lavender = "${ACCENT_ALT}",
+
+    text = "${FG}",
+    subtext1 = "${FG}",
+    subtext0 = "${FG_DIM}",
+    overlay2 = "${FG_DIM}",
+    overlay1 = "${SURFACE2}",
+    overlay0 = "${SURFACE2}",
+    surface2 = "${SURFACE2}",
+    surface1 = "${SURFACE1}",
+    surface0 = "${SURFACE0}",
+    base = "${BG}",
+    mantle = "${MANTLE}",
+    crust = "${CRUST}",
+}
+EOF
+
     printf '%s\n' "$output"
 }
 
-if [[ "${1:-}" == "--restore" ]]; then
-    QUIET=true
+while [[ "${1:-}" == "--restore" || "${1:-}" == "--no-wallpaper" ]]; do
+    if [[ "$1" == "--restore" ]]; then
+        QUIET=true
+    else
+        SET_WALLPAPER=false
+    fi
     shift
-fi
+done
 
 if [[ "${1:-}" == "--wallpaper" ]]; then
     [[ -n "${2:-}" ]] || { usage; exit 1; }
@@ -245,7 +312,7 @@ if [[ -n "${GTK_THEME:-}" ]]; then
     hyprctl eval "hl.env([=[GTK_THEME]=], [=[$GTK_THEME]=])" 2>/dev/null || true
 fi
 
-if [[ -n "${WALLPAPER:-}" && -f "$WALLPAPER" ]]; then
+if [[ "$SET_WALLPAPER" == true && -n "${WALLPAPER:-}" && -f "$WALLPAPER" ]]; then
     "$SCRIPT_DIR/wallpaper.sh" --set-only "$WALLPAPER"
 fi
 

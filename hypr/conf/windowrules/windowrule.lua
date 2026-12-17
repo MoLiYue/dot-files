@@ -7,6 +7,8 @@ hl.window_rule({
 hl.window_rule({
     match = { class = "^waybar-tool$" },
     float = true,
+    -- Kitty 0.51+ may restore a remembered maximized state on startup.
+    fullscreen_state = "0 0",
     size = { 720, 480 },
     move = { "monitor_w - window_w - 16", 56 },
 })
@@ -14,6 +16,7 @@ hl.window_rule({
 hl.window_rule({
     match = { class = "^waybar-network$" },
     float = true,
+    fullscreen_state = "0 0",
     size = { 1000, 640 },
     move = { "monitor_w - window_w - 16", 56 },
 })
@@ -47,7 +50,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    match = { class = "^(firefox|zen|zen-browser)$" },
+    match = { class = "^(firefox|firefox_firefox|zen|zen-browser)$" },
     workspace = "2",
 })
 
@@ -138,6 +141,22 @@ hl.window_rule({
 hl.window_rule({
     match = { class = "(?i)^(org[.]remmina[.]remmina|remmina)$" },
     workspace = "5",
+})
+
+hl.window_rule({
+    match = { class = "(?i)^sunlogin(client)?$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    match = { class = "(?i)^(org[.]pwmt[.]zathura|zathura|sioyek)$" },
+    workspace = "6",
+})
+
+hl.window_rule({
+    match = { class = "^com[.]_0xtangerine[.]yesplaymusic$" },
+    workspace = "6",
 })
 
 hl.window_rule({
