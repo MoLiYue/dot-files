@@ -2,14 +2,21 @@
 
 ## 安装配置
 
-首次安装时，先安装 `git`，然后在仓库根目录运行以下命令：
+以下命令适用于已有 Hyprland 桌面的普通用户。先在仓库根目录运行 `git submodule update --init --recursive`，再选择一种安装方式。
 
-```bash
-git submodule update --init --recursive
-./install.sh
-```
+| 环境 | 命令 | 安装内容 |
+| --- | --- | --- |
+| Arch Linux | `./install.sh --arch` | 用 pacman 安装桌面、终端和字体依赖，再部署日历和通用配置。 |
+| [Ubuntu 22.04 及以上](ubuntu/README.md) | `./install.sh --ubuntu` | 用 APT 补齐基础工具，在用户目录安装并校验字体和图标，再部署日历和通用配置。 |
+| 已备好依赖的两种系统 | `./install.sh` | 只执行通用部署，包括配置链接、主题、tmux 插件、壁纸下载和每 15 分钟轮播。 |
 
-第一条命令会检出所有子模块，包括 Kitty 配置中的 Catppuccin 主题。已有的配置如果缺少 Kitty 主题，在仓库根目录重新运行这条命令，再打开新的 Kitty 窗口即可。
+系统参数会核对 `/etc/os-release`。通过 SSH 安装时使用交互式终端（如 `ssh -t`），在终端内完成 sudo 验证。无终端时脚本会打印缺失软件包的安装命令，跳过依赖不足的步骤。补齐依赖后重新运行对应命令。
+
+点击 Waybar 的任一时钟可打开 Calcure。两种系统都使用独立的 Python 虚拟环境。首次创建配置时启用中国节假日和调休日历。已有配置会保留，可在 `~/.config/calcure/config.ini` 的 `[Parameters]` 中将 `~/.config/calcure/china-workdays.ics` 加入 `ics_event_files`。
+
+### Arch Linux 专用选项
+
+Maple Mono NF CN 和霞鹜文楷等宽使用 archlinuxcn 软件源。GTK 应用按需安装 `fcitx5-gtk`。翻译工具可通过 `yay -S pot-translation-bin manggo` 安装。启动 Pot 后选中文字，按 `Super + Alt + T` 划词翻译。按 `Super + Alt + M` 打开 Manggo 输入窗口。
 
 ## 统一主题与壁纸轮播
 
@@ -42,7 +49,7 @@ tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
 
 手动安装或新增插件时，在 tmux 内先按 **Ctrl+A**，松开后再按 **Shift+I**（大写 `I`）。如果自动安装失败，可以在恢复网络后重新运行 `./install.sh`。
 
-## Hyprland
+## Arch Linux 下的 Hyprland
 
 ### 音频栈（WiVRn / VRChat）
 
@@ -114,19 +121,11 @@ xdg-mime default feh.desktop image/jpg
 add `--fullscreen --borderless --zoom fill --auto-zoom --scale-down --hide-pointer`
 to feh.desktop
 
-[zi](https://wiki.zshell.dev/docs/getting_started/installation)
+## Zsh
 
-```bash
-sh -c "$(curl -fsSL get.zshell.dev)" -- -i skip -b main
-```
+首次启动 Zsh 时会自动下载 Zinit 和插件。Arch 安装流程会安装 Starship，tmuxifier 由 TPM 安装。
 
-[starship](https://starship.rs/guide/)
-
-```bash
-curl -sS https://starship.rs/install.sh | sh
-```
-
-## fastfetch
+## Arch Linux 下的 fastfetch
 
 ### chafa
 

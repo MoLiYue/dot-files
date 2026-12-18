@@ -9,4 +9,4 @@ CALCURE_VENV="${CALCURE_VENV:-$HOME/.local/share/calcure-venv}"
 
 "$CALCURE_VENV/bin/python" "$SCRIPT_DIR/calcure-china-workdays.py" \
     "$CONFIG_HOME/calcure/china-workdays.ics"
-exec "$CALCURE_VENV/bin/calcure" "$@"
+exec "$CALCURE_VENV/bin/calcure" --config "$CONFIG_HOME/calcure/config.ini" "$@"

@@ -98,13 +98,13 @@
         "timezone": "Pacific/Auckland",
         "format": "AKL {:%H:%M}",
         "tooltip": false,
-        "on-click": "kitty --class waybar-tool /home/yilinhe/.local/bin/calcure"
+        "on-click": "kitty --class waybar-tool \"$HOME/.config/scripts/calcure-china.sh\""
     },
     "clock#shanghai": {
         "timezone": "Asia/Shanghai",
         "format": "SHA {:%H:%M}",
         "tooltip": false,
-        "on-click": "kitty --class waybar-tool /home/yilinhe/.local/bin/calcure"
+        "on-click": "kitty --class waybar-tool \"$HOME/.config/scripts/calcure-china.sh\""
     },
     "cpu": {
         "interval": 5,

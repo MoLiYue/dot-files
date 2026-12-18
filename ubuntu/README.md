@@ -1,5 +1,16 @@
 # Ubuntu 配置
 
+## 安装入口
+
+在已有 Hyprland 桌面的 Ubuntu 22.04 或更新版本上，以普通用户在仓库根目录执行：
+
+```bash
+git submodule update --init --recursive
+./install.sh --ubuntu
+```
+
+脚本通过 APT 补齐 Python 虚拟环境、字体工具、tmux、Zsh、剪贴板和 PDF 预览等基础依赖，再安装用户字体、Papirus、Calcure 和通用配置。通过 SSH 运行时使用交互式终端完成 sudo 验证。已有的用户级 Kitty、Neovim、Yazi 等工具可继续使用，版本要求和安装方法见下文。仅更新配置时运行 `./install.sh`。
+
 ## 文档索引
 
 以下文档均已集中保存在 `ubuntu/` 目录：

@@ -90,10 +90,34 @@ install_rustdesk() (
     "${installer[@]}" "$temp_dir/$package"
 )
 
-if [[ "${1:-}" == --rustdesk ]]; then
-    install_rustdesk
-    exit
+usage() {
+    echo '用法：./install.sh [--arch | --ubuntu | --rustdesk | --help]'
+    echo '无参数时仅执行通用配置部署。--arch 和 --ubuntu 还会安装对应系统的依赖。'
+}
+
+if (( $# > 1 )); then
+    usage >&2
+    exit 2
 fi
+case "${1:-}" in
+    --help|-h) usage; exit 0 ;;
+    --rustdesk) install_rustdesk; exit ;;
+    --arch|--ubuntu)
+        source /etc/os-release
+        if [[ "${ID:-}" != "${1#--}" || $EUID == 0 ]]; then
+            echo "请在 ${1#--} 上以普通用户运行 $1 安装。" >&2
+            exit 1
+        fi
+        bash "$DOTFILES/scripts/install-${ID}.sh"
+        if [[ -x /usr/bin/python3 ]] && /usr/bin/python3 -c 'import ensurepip, venv' 2>/dev/null; then
+            bash "$DOTFILES/scripts/install-calcure.sh"
+        else
+            echo '缺少 Python 虚拟环境支持，补齐依赖后请重新运行安装命令。' >&2
+        fi
+        ;;
+    '') ;;
+    *) usage >&2; exit 2 ;;
+esac
 
 echo "Installing dotfiles from $DOTFILES"
 
@@ -170,9 +194,3 @@ elif ! install_tmux_plugins; then
 fi
 
 echo "Done."
-
-# install fonts
-# sudo pacman -S ttf-jetbrains-mono-nerd otf-font-awesome ttf-nerd-fonts-symbols
-#
-# install apps
-# sudo pacman -S kitty rofi swaync awww matugen mpd rmpc htop s-tui pacmixer wlogout
